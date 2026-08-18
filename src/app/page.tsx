@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { games } from "@/lib/games";
 
 export default function Home() {
@@ -15,14 +16,16 @@ export default function Home() {
       ) : (
         <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {games.map((game) => (
-            <li
-              key={game.slug}
-              className="rounded-lg border border-black/8 p-4 dark:border-white/8"
-            >
-              <h2 className="font-medium">{game.title}</h2>
-              <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                {game.description}
-              </p>
+            <li key={game.slug}>
+              <Link
+                href={`/games/${game.slug}`}
+                className="block rounded-lg border border-black/8 p-4 transition-colors hover:bg-black/4 dark:border-white/8 dark:hover:bg-[#1a1a1a]"
+              >
+                <h2 className="font-medium">{game.title}</h2>
+                <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                  {game.description}
+                </p>
+              </Link>
             </li>
           ))}
         </ul>
