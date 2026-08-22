@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Gauge, Pause, Play, Rabbit, StepForward, Turtle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   type Grid,
   clearGrid,
@@ -12,6 +15,7 @@ import {
   step,
   toggleCell,
 } from "./engine";
+import { textToGrid } from "./textToGrid";
 
 const COLS = 80;
 const ROWS = 50;
@@ -21,9 +25,9 @@ const DEAD_COLOR = "#f4f4f5";
 const GRID_LINE_COLOR = "#e4e4e7";
 
 const SPEED_OPTIONS = [
-  { label: "Slow", stepsPerSecond: 4 },
-  { label: "Normal", stepsPerSecond: 10 },
-  { label: "Fast", stepsPerSecond: 24 },
+  { label: "Slow", stepsPerSecond: 4, icon: Turtle },
+  { label: "Normal", stepsPerSecond: 10, icon: Gauge },
+  { label: "Fast", stepsPerSecond: 24, icon: Rabbit },
 ];
 
 // How many past generations we keep hashes for when checking whether the
@@ -83,6 +87,7 @@ export function GameCanvas() {
   const [generation, setGeneration] = useState(0);
   const [status, setStatus] = useState<Status>("ready");
   const [aliveCount, setAliveCount] = useState(0);
+  const [textInput, setTextInput] = useState("");
 
   useEffect(() => {
     runningRef.current = running;
@@ -126,6 +131,15 @@ export function GameCanvas() {
       if (oldestKey !== undefined) history.delete(oldestKey);
     }
     lastHashRef.current = hash;
+  };
+
+  const spawnText = () => {
+    const text = textInput.trim();
+    if (!text) return;
+    gridRef.current = textToGrid(clearGrid(gridRef.current), text);
+    resetHistory();
+    setAliveCount(countAlive(gridRef.current));
+    redraw();
   };
 
   const resetHistory = () => {
@@ -222,86 +236,93 @@ export function GameCanvas() {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <button
-          type="button"
-          onClick={() => {
-            setRunning((r) => {
-              const next = !r;
-              setStatus(next ? "evolving" : "paused");
-              return next;
-            });
-          }}
-          disabled={status === "stopped"}
-          className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors hover:bg-[#383838] disabled:opacity-40 dark:hover:bg-[#ccc]"
-        >
-          {running ? "Pause" : "Play"}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            advance();
-            redraw();
-          }}
-          disabled={running}
-          className="rounded-full border border-black/8 px-4 py-2 text-sm font-medium transition-colors hover:bg-black/4 disabled:opacity-40 dark:border-white/8 dark:hover:bg-[#1a1a1a]"
-        >
-          Step
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            gridRef.current = randomizeGrid(gridRef.current);
-            resetHistory();
-            setAliveCount(countAlive(gridRef.current));
-            redraw();
-          }}
-          className="rounded-full border border-black/8 px-4 py-2 text-sm font-medium transition-colors hover:bg-black/4 dark:border-white/8 dark:hover:bg-[#1a1a1a]"
-        >
-          Randomize
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            gridRef.current = clearGrid(gridRef.current);
-            resetHistory();
-            setAliveCount(0);
-            redraw();
-          }}
-          className="rounded-full border border-black/8 px-4 py-2 text-sm font-medium transition-colors hover:bg-black/4 dark:border-white/8 dark:hover:bg-[#1a1a1a]"
-        >
-          Clear
-        </button>
-
-        <div className="flex items-center gap-1 rounded-full border border-black/8 p-1 dark:border-white/8">
-          {SPEED_OPTIONS.map((option, index) => (
-            <button
-              key={option.label}
-              type="button"
-              onClick={() => setSpeedIndex(index)}
-              className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${
-                index === speedIndex
-                  ? "bg-foreground text-background"
-                  : "hover:bg-black/4 dark:hover:bg-[#1a1a1a]"
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-black/8 px-2.5 py-1 dark:border-white/8">
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${STATUS_INFO[status].dotClassName}`}
+      <div
+        className="flex w-full flex-wrap items-center justify-between gap-2"
+        style={{ maxWidth: COLS * CELL_SIZE }}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            type="text"
+            value={textInput}
+            onChange={(e) => setTextInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") spawnText();
+            }}
+            placeholder="Type a name or phrase…"
+            maxLength={24}
+            className="w-48 rounded-full"
           />
-          {STATUS_INFO[status].label}
-        </span>
-        <span>
-          Generation {generation} · {aliveCount} alive — click to toggle,
-          drag to draw cells
-        </span>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full"
+            onClick={spawnText}
+            disabled={!textInput.trim()}
+          >
+            Spawn
+          </Button>
+          <span>or</span>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full"
+            onClick={() => {
+              gridRef.current = randomizeGrid(gridRef.current);
+              resetHistory();
+              setAliveCount(countAlive(gridRef.current));
+              redraw();
+            }}
+          >
+            Randomize
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="rounded-full"
+            onClick={() => {
+              gridRef.current = clearGrid(gridRef.current);
+              resetHistory();
+              setAliveCount(0);
+              redraw();
+            }}
+          >
+            Clear
+          </Button>
+        </div>
+        <div className="flex items-center gap-1 rounded-full border border-black/8 p-1 dark:border-white/8">
+          <Button
+            type="button"
+            className="rounded-full"
+            onClick={() => {
+              setRunning((r) => {
+                const next = !r;
+                setStatus(next ? "evolving" : "paused");
+                return next;
+              });
+            }}
+            disabled={status === "stopped"}
+          >
+            {running ? (
+              <Pause size={14} fill="currentColor" />
+            ) : (
+              <Play size={14} fill="currentColor" />
+            )}
+            {running ? "Pause" : "Play"}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="rounded-full"
+            onClick={() => {
+              advance();
+              redraw();
+            }}
+            disabled={running}
+          >
+            <StepForward size={14} />
+            Step
+          </Button>
+        </div>
       </div>
 
       <canvas
@@ -312,6 +333,40 @@ export function GameCanvas() {
         onMouseMove={handlePointerMove}
         className="max-w-full cursor-pointer rounded-lg border border-black/8 select-none dark:border-white/8"
       />
+
+      <div
+        className="flex w-full flex-wrap items-center justify-between gap-2 text-sm text-zinc-500 dark:text-zinc-400"
+        style={{ maxWidth: COLS * CELL_SIZE }}
+      >
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-black/8 px-2.5 py-1 dark:border-white/8">
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${STATUS_INFO[status].dotClassName}`}
+            />
+            {STATUS_INFO[status].label}
+          </span>
+          <span>
+            Generation {generation} · {aliveCount} alive — click to toggle,
+            drag to draw cells
+          </span>
+        </div>
+        <div className="flex items-center gap-1 rounded-full border border-black/8 p-1 dark:border-white/8">
+          {SPEED_OPTIONS.map((option, index) => (
+            <Button
+              key={option.label}
+              type="button"
+              variant={index === speedIndex ? "default" : "ghost"}
+              size="icon"
+              className="rounded-full"
+              onClick={() => setSpeedIndex(index)}
+              title={option.label}
+              aria-label={option.label}
+            >
+              <option.icon size={16} />
+            </Button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
