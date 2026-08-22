@@ -19,12 +19,20 @@ export default function Home() {
             <li key={game.slug}>
               <Link
                 href={`/games/${game.slug}`}
-                className="block rounded-lg border border-black/8 p-4 transition-colors hover:bg-black/4 dark:border-white/8 dark:hover:bg-[#1a1a1a]"
+                className="block overflow-hidden rounded-lg border border-black/8 transition-colors hover:bg-black/4 dark:border-white/8 dark:hover:bg-[#1a1a1a]"
               >
-                <h2 className="font-medium">{game.title}</h2>
-                <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                  {game.description}
-                </p>
+                {/* eslint-disable-next-line @next/next/no-img-element -- local static SVG, no benefit from next/image's raster optimization pipeline */}
+                <img
+                  src={game.image}
+                  alt={`${game.title} preview`}
+                  className="aspect-square w-full border-b border-black/8 object-cover dark:border-white/8"
+                />
+                <div className="p-4">
+                  <h2 className="font-medium">{game.title}</h2>
+                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                    {game.description}
+                  </p>
+                </div>
               </Link>
             </li>
           ))}

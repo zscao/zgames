@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Gauge, Pause, Play, Rabbit, StepForward, Turtle } from "lucide-react";
+import {
+  Eraser,
+  Gauge,
+  Pause,
+  Play,
+  Rabbit,
+  Shuffle,
+  Sparkles,
+  StepForward,
+  Turtle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -17,9 +27,12 @@ import {
 } from "./engine";
 import { textToGrid } from "./textToGrid";
 
-const COLS = 80;
-const ROWS = 50;
-const CELL_SIZE = 10;
+const DESKTOP_COLS = 100;
+const DESKTOP_ROWS = 60;
+const CELL_SIZE = 8;
+// Below this width, swap cols/rows so the grid is portrait instead of
+// landscape, matching how mobile screens are taller than they are wide.
+const MOBILE_QUERY = "(max-width: 639px)";
 const ALIVE_COLOR = "#171717";
 const DEAD_COLOR = "#f4f4f5";
 const GRID_LINE_COLOR = "#e4e4e7";
@@ -75,7 +88,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, grid: Grid) {
 
 export function GameCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const gridRef = useRef<Grid>(randomizeGrid(createGrid(COLS, ROWS)));
+  const gridRef = useRef<Grid>(createGrid(DESKTOP_COLS, DESKTOP_ROWS));
   const runningRef = useRef(false);
   const stepsPerSecondRef = useRef(SPEED_OPTIONS[1].stepsPerSecond);
   const generationRef = useRef(0);
@@ -88,6 +101,10 @@ export function GameCanvas() {
   const [status, setStatus] = useState<Status>("ready");
   const [aliveCount, setAliveCount] = useState(0);
   const [textInput, setTextInput] = useState("");
+  // Defaults to desktop (landscape) dims so the server render and first
+  // client render match; the mobile-media-query effect corrects this once
+  // it can safely check the viewport, then swaps cols/rows for portrait.
+  const [dims, setDims] = useState({ cols: DESKTOP_COLS, rows: DESKTOP_ROWS });
 
   useEffect(() => {
     runningRef.current = running;
@@ -136,10 +153,16 @@ export function GameCanvas() {
   const spawnText = () => {
     const text = textInput.trim();
     if (!text) return;
+    stopGame();
     gridRef.current = textToGrid(clearGrid(gridRef.current), text);
     resetHistory();
     setAliveCount(countAlive(gridRef.current));
     redraw();
+  };
+
+  const stopGame = () => {
+    runningRef.current = false;
+    setRunning(false);
   };
 
   const resetHistory = () => {
@@ -151,10 +174,27 @@ export function GameCanvas() {
   };
 
   useEffect(() => {
+    const mql = window.matchMedia(MOBILE_QUERY);
+    const applyMatch = (isMobile: boolean) => {
+      setDims(
+        isMobile
+          ? { cols: DESKTOP_ROWS, rows: DESKTOP_COLS }
+          : { cols: DESKTOP_COLS, rows: DESKTOP_ROWS },
+      );
+    };
+    applyMatch(mql.matches);
+    const handleChange = (e: MediaQueryListEvent) => applyMatch(e.matches);
+    mql.addEventListener("change", handleChange);
+    return () => mql.removeEventListener("change", handleChange);
+  }, []);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
+    gridRef.current = randomizeGrid(createGrid(dims.cols, dims.rows));
+    resetHistory();
     drawGrid(ctx, gridRef.current);
     setAliveCount(countAlive(gridRef.current));
 
@@ -175,7 +215,7 @@ export function GameCanvas() {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, []);
+  }, [dims.cols, dims.rows]);
 
   const draggingRef = useRef(false);
   const lastToggledCellRef = useRef<{ col: number; row: number } | null>(
@@ -186,9 +226,9 @@ export function GameCanvas() {
     const canvas = canvasRef.current;
     if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
-    const col = Math.floor(((clientX - rect.left) / rect.width) * COLS);
-    const row = Math.floor(((clientY - rect.top) / rect.height) * ROWS);
-    if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return null;
+    const col = Math.floor(((clientX - rect.left) / rect.width) * dims.cols);
+    const row = Math.floor(((clientY - rect.top) / rect.height) * dims.rows);
+    if (col < 0 || col >= dims.cols || row < 0 || row >= dims.rows) return null;
     return { col, row };
   };
 
@@ -238,7 +278,7 @@ export function GameCanvas() {
     <div className="flex flex-col items-center gap-4">
       <div
         className="flex w-full flex-wrap items-center justify-between gap-2"
-        style={{ maxWidth: COLS * CELL_SIZE }}
+        style={{ maxWidth: dims.cols * CELL_SIZE }}
       >
         <div className="flex flex-wrap items-center gap-2">
           <Input
@@ -254,38 +294,42 @@ export function GameCanvas() {
           />
           <Button
             type="button"
-            variant="outline"
             className="rounded-full"
             onClick={spawnText}
             disabled={!textInput.trim()}
           >
+            <Sparkles size={14} />
             Spawn
           </Button>
           <span>or</span>
           <Button
             type="button"
-            variant="outline"
+            variant="secondary"
             className="rounded-full"
             onClick={() => {
+              stopGame();
               gridRef.current = randomizeGrid(gridRef.current);
               resetHistory();
               setAliveCount(countAlive(gridRef.current));
               redraw();
             }}
           >
+            <Shuffle size={14} />
             Randomize
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="destructive"
             className="rounded-full"
             onClick={() => {
+              stopGame();
               gridRef.current = clearGrid(gridRef.current);
               resetHistory();
               setAliveCount(0);
               redraw();
             }}
           >
+            <Eraser size={14} />
             Clear
           </Button>
         </div>
@@ -311,13 +355,13 @@ export function GameCanvas() {
           </Button>
           <Button
             type="button"
-            variant="ghost"
+            variant="secondary"
             className="rounded-full"
             onClick={() => {
+              stopGame();
               advance();
               redraw();
             }}
-            disabled={running}
           >
             <StepForward size={14} />
             Step
@@ -327,8 +371,8 @@ export function GameCanvas() {
 
       <canvas
         ref={canvasRef}
-        width={COLS * CELL_SIZE}
-        height={ROWS * CELL_SIZE}
+        width={dims.cols * CELL_SIZE}
+        height={dims.rows * CELL_SIZE}
         onMouseDown={handlePointerDown}
         onMouseMove={handlePointerMove}
         className="max-w-full cursor-pointer rounded-lg border border-black/8 select-none dark:border-white/8"
@@ -336,7 +380,7 @@ export function GameCanvas() {
 
       <div
         className="flex w-full flex-wrap items-center justify-between gap-2 text-sm text-zinc-500 dark:text-zinc-400"
-        style={{ maxWidth: COLS * CELL_SIZE }}
+        style={{ maxWidth: dims.cols * CELL_SIZE }}
       >
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-black/8 px-2.5 py-1 dark:border-white/8">
@@ -346,8 +390,7 @@ export function GameCanvas() {
             {STATUS_INFO[status].label}
           </span>
           <span>
-            Generation {generation} · {aliveCount} alive — click to toggle,
-            drag to draw cells
+            Generation {generation} · {aliveCount} alive.
           </span>
         </div>
         <div className="flex items-center gap-1 rounded-full border border-black/8 p-1 dark:border-white/8">

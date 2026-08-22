@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="A glider pattern from Conway's Game of Life">
+  <rect width="200" height="200" fill="#fafafa"/>
+  <g stroke="#e4e4e7" stroke-width="1">
+    <line x1="40" y1="0" x2="40" y2="200"/>
+    <line x1="80" y1="0" x2="80" y2="200"/>
+    <line x1="120" y1="0" x2="120" y2="200"/>
+    <line x1="160" y1="0" x2="160" y2="200"/>
+    <line x1="0" y1="40" x2="200" y2="40"/>
+    <line x1="0" y1="80" x2="200" y2="80"/>
+    <line x1="0" y1="120" x2="200" y2="120"/>
+    <line x1="0" y1="160" x2="200" y2="160"/>
+  </g>
+  <g fill="#059669">
+    <rect x="82" y="2" width="36" height="36" rx="4"/>
+    <rect x="122" y="42" width="36" height="36" rx="4"/>
+    <rect x="2" y="82" width="36" height="36" rx="4"/>
+    <rect x="42" y="82" width="36" height="36" rx="4"/>
+    <rect x="82" y="82" width="36" height="36" rx="4"/>
+  </g>
+</svg>
