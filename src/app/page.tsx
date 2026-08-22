@@ -4,7 +4,6 @@ import { games } from "@/lib/games";
 export default function Home() {
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-6 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">Games</h1>
       <p className="mt-2 text-zinc-600 dark:text-zinc-400">
         A growing collection of small, fun games to play in the browser.
       </p>

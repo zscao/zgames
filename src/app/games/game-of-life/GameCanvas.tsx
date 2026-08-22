@@ -393,21 +393,24 @@ export function GameCanvas() {
             Generation {generation} · {aliveCount} alive.
           </span>
         </div>
-        <div className="flex items-center gap-1 rounded-full border border-black/8 p-1 dark:border-white/8">
-          {SPEED_OPTIONS.map((option, index) => (
-            <Button
-              key={option.label}
-              type="button"
-              variant={index === speedIndex ? "default" : "ghost"}
-              size="icon"
-              className="rounded-full"
-              onClick={() => setSpeedIndex(index)}
-              title={option.label}
-              aria-label={option.label}
-            >
-              <option.icon size={16} />
-            </Button>
-          ))}
+        <div className="flex items-center gap-2">
+          <div>SPEED:</div>
+          <div className="flex items-center gap-1 rounded-full border border-black/8 p-1 dark:border-white/8">
+            {SPEED_OPTIONS.map((option, index) => (
+              <Button
+                key={option.label}
+                type="button"
+                variant={index === speedIndex ? "default" : "ghost"}
+                size="icon"
+                className="rounded-full"
+                onClick={() => setSpeedIndex(index)}
+                title={option.label}
+                aria-label={option.label}
+              >
+                <option.icon size={16} />
+              </Button>
+            ))}
+          </div>
         </div>
       </div>
     </div>
