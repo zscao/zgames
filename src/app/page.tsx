@@ -24,7 +24,7 @@ export default function Home() {
                 <img
                   src={game.image}
                   alt={`${game.title} preview`}
-                  className="aspect-square w-full border-b border-black/8 object-cover dark:border-white/8"
+                  className="aspect-2/1 w-full border-b border-black/8 object-cover dark:border-white/8"
                 />
                 <div className="p-4">
                   <h2 className="font-medium">{game.title}</h2>

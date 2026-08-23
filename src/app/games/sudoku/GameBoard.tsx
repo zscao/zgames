@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Trophy,
   Undo2,
+  Wand2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +29,7 @@ import {
   generatePuzzle,
   isSolved,
   rowOf,
+  solve,
 } from "./engine";
 
 type Cell = {
@@ -41,11 +43,12 @@ type Snapshot = {
   mistakes: number;
 };
 
-type Status = "playing" | "solved";
+type Status = "playing" | "solved" | "revealed";
 
 const STATUS_INFO: Record<Status, { label: string; dotClassName: string }> = {
   playing: { label: "In progress", dotClassName: "bg-zinc-400" },
   solved: { label: "Solved", dotClassName: "bg-emerald-500" },
+  revealed: { label: "Solution revealed", dotClassName: "bg-violet-500" },
 };
 
 const HISTORY_LIMIT = 100;
@@ -115,7 +118,10 @@ export function GameBoard() {
   }, [status]);
 
   const finishIfSolved = (next: Cell[]) => {
-    if (isSolved(next.map((c) => c.value))) setStatus("solved");
+    if (isSolved(next.map((c) => c.value))) {
+      setStatus("solved");
+      setSelected(null);
+    }
   };
 
   const pushHistory = () => {
@@ -126,7 +132,7 @@ export function GameBoard() {
 
   const setDigit = (index: number, digit: number) => {
     const cell = cells[index];
-    if (cell.fixed || status === "solved") return;
+    if (cell.fixed || status !== "playing") return;
 
     if (notesMode) {
       if (cell.value !== 0) return;
@@ -151,7 +157,7 @@ export function GameBoard() {
 
   const eraseCell = (index: number) => {
     const cell = cells[index];
-    if (cell.fixed || status === "solved") return;
+    if (cell.fixed || status !== "playing") return;
     if (cell.value === 0 && cell.notes.every((n) => !n)) return;
     pushHistory();
     const next = cloneCells(cells);
@@ -161,7 +167,7 @@ export function GameBoard() {
   };
 
   const undo = () => {
-    if (history.length === 0 || status === "solved") return;
+    if (history.length === 0 || status !== "playing") return;
     const prev = history[history.length - 1];
     setCells(prev.cells);
     setMistakes(prev.mistakes);
@@ -169,7 +175,7 @@ export function GameBoard() {
   };
 
   const hint = () => {
-    if (selected === null || status === "solved") return;
+    if (selected === null || status !== "playing") return;
     const cell = cells[selected];
     if (cell.fixed || cell.value === solution[selected]) return;
     pushHistory();
@@ -180,9 +186,33 @@ export function GameBoard() {
     finishIfSolved(next);
   };
 
+  const solvePuzzle = () => {
+    if (status !== "playing") return;
+    // Try solving from the board exactly as it stands; if the player's own
+    // entries have made that impossible, fall back to solving from just
+    // the original givens (always solvable, since generation guarantees a
+    // unique solution).
+    const fromCurrent = solve(cells.map((c) => c.value));
+    const fromGivens =
+      fromCurrent ??
+      solve(cells.map((c) => (c.fixed ? c.value : 0)));
+    if (!fromGivens) return;
+    pushHistory();
+    const next = cells.map((c, i) => ({
+      value: fromGivens[i],
+      fixed: c.fixed,
+      notes: EMPTY_NOTES(),
+    }));
+    setCells(next);
+    // Revealing the answer isn't the same as solving it yourself, so this
+    // gets its own status rather than the "Solved!" celebration.
+    setStatus("revealed");
+    setSelected(null);
+  };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (status === "solved") return;
+      if (status !== "playing") return;
 
       if (/^[1-9]$/.test(e.key)) {
         if (selected === null) return;
@@ -273,7 +303,7 @@ export function GameBoard() {
             size="icon"
             className="rounded-full text-sky-600 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-400"
             onClick={undo}
-            disabled={history.length === 0 || status === "solved"}
+            disabled={history.length === 0 || status !== "playing"}
             title="Undo"
             aria-label="Undo"
           >
@@ -285,7 +315,7 @@ export function GameBoard() {
             size="icon"
             className="rounded-full text-destructive hover:text-destructive"
             onClick={() => selected !== null && eraseCell(selected)}
-            disabled={selected === null}
+            disabled={selected === null || status !== "playing"}
             title="Erase"
             aria-label="Erase"
           >
@@ -300,6 +330,7 @@ export function GameBoard() {
               !notesMode && "text-primary hover:text-primary",
             )}
             onClick={() => setNotesMode((m) => !m)}
+            disabled={status !== "playing"}
             title="Toggle notes"
             aria-label="Toggle notes"
           >
@@ -313,7 +344,7 @@ export function GameBoard() {
             onClick={hint}
             disabled={
               selected === null ||
-              status === "solved" ||
+              status !== "playing" ||
               cells[selected]?.fixed ||
               cells[selected]?.value === solution[selected]
             }
@@ -321,6 +352,18 @@ export function GameBoard() {
             aria-label="Hint"
           >
             <Lightbulb size={16} />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="rounded-full text-violet-600 hover:text-violet-600 dark:text-violet-400 dark:hover:text-violet-400"
+            onClick={solvePuzzle}
+            disabled={status !== "playing"}
+            title="Solve"
+            aria-label="Solve"
+          >
+            <Wand2 size={16} />
           </Button>
         </div>
       </div>
@@ -331,9 +374,11 @@ export function GameBoard() {
             key={d}
             type="button"
             variant="outline"
-            className="aspect-square h-auto rounded-lg border-primary/20 bg-primary/10 text-base text-primary hover:bg-primary/20 dark:border-primary/30 dark:bg-primary/15 dark:hover:bg-primary/25"
+            className="aspect-square h-auto rounded-lg border-blue-500/20 bg-blue-500/10 text-base text-blue-600 hover:bg-blue-500/20 dark:border-blue-400/30 dark:bg-blue-400/15 dark:text-blue-400 dark:hover:bg-blue-400/25"
             onClick={() => selected !== null && setDigit(selected, d)}
-            disabled={selected === null || digitCounts[d] >= 9}
+            disabled={
+              selected === null || digitCounts[d] >= 9 || status !== "playing"
+            }
           >
             {d}
           </Button>
@@ -364,7 +409,8 @@ export function GameBoard() {
             let bg = "";
             if (isSelected) bg = "bg-primary/20";
             else if (isSameValue) bg = "bg-primary/10";
-            else if (isPeer) bg = "bg-black/4 dark:bg-white/6";
+            else if (isPeer) bg = "bg-primary/5 dark:bg-primary/10";
+            else if (cell.fixed) bg = "bg-black/8 dark:bg-white/10";
 
             return (
               <button
