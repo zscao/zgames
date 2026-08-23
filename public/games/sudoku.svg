@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="A partially filled Sudoku grid">
+  <rect width="200" height="200" fill="#fafafa"/>
+  <g stroke="#e4e4e7" stroke-width="1">
+    <line x1="22.22" y1="0" x2="22.22" y2="200"/>
+    <line x1="0" y1="22.22" x2="200" y2="22.22"/>
+    <line x1="44.44" y1="0" x2="44.44" y2="200"/>
+    <line x1="0" y1="44.44" x2="200" y2="44.44"/>
+    <line x1="88.89" y1="0" x2="88.89" y2="200"/>
+    <line x1="0" y1="88.89" x2="200" y2="88.89"/>
+    <line x1="111.11" y1="0" x2="111.11" y2="200"/>
+    <line x1="0" y1="111.11" x2="200" y2="111.11"/>
+    <line x1="155.56" y1="0" x2="155.56" y2="200"/>
+    <line x1="0" y1="155.56" x2="200" y2="155.56"/>
+    <line x1="177.78" y1="0" x2="177.78" y2="200"/>
+    <line x1="0" y1="177.78" x2="200" y2="177.78"/>
+  </g>
+  <g stroke="#a1a1aa" stroke-width="2">
+    <line x1="66.67" y1="0" x2="66.67" y2="200"/>
+    <line x1="0" y1="66.67" x2="200" y2="66.67"/>
+    <line x1="133.33" y1="0" x2="133.33" y2="200"/>
+    <line x1="0" y1="133.33" x2="200" y2="133.33"/>
+  </g>
+  <rect x="1" y="1" width="198" height="198" fill="none" stroke="#a1a1aa" stroke-width="2"/>
+  <g font-family="ui-monospace, monospace" font-size="12" font-weight="600" fill="#059669" text-anchor="middle">
+    <text x="33.33" y="15.31">5</text>
+    <text x="100.0" y="15.31">3</text>
+    <text x="166.67" y="15.31">9</text>
+    <text x="11.11" y="37.53">8</text>
+    <text x="77.78" y="37.53">6</text>
+    <text x="144.44" y="37.53">1</text>
+    <text x="55.56" y="59.76">4</text>
+    <text x="122.22" y="59.76">7</text>
+    <text x="33.33" y="81.98">9</text>
+    <text x="100.0" y="81.98">2</text>
+    <text x="166.67" y="81.98">6</text>
+    <text x="77.78" y="104.2">5</text>
+    <text x="122.22" y="104.2">8</text>
+    <text x="33.33" y="126.42">7</text>
+    <text x="100.0" y="126.42">1</text>
+    <text x="166.67" y="126.42">3</text>
+    <text x="77.78" y="148.64">8</text>
+    <text x="144.44" y="148.64">5</text>
+    <text x="55.56" y="170.87">2</text>
+    <text x="122.22" y="170.87">9</text>
+    <text x="188.89" y="170.87">4</text>
+    <text x="33.33" y="193.09">3</text>
+    <text x="100.0" y="193.09">6</text>
+    <text x="166.67" y="193.09">8</text>
+  </g>
+</svg>
