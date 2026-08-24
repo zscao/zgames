@@ -19,4 +19,11 @@ export const games: Game[] = [
       "The classic 9×9 number puzzle, from easy to master difficulty.",
     image: "/games/sudoku.svg",
   },
+  {
+    slug: "zen-mines",
+    title: "ZenMines",
+    description:
+      "A minimalist take on the classic — clear the board, first click always safe.",
+    image: "/games/zen-mines.svg",
+  },
 ];
