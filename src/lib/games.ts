@@ -26,4 +26,11 @@ export const games: Game[] = [
       "A minimalist take on the classic — clear the board, first click always safe.",
     image: "/games/zen-mines.svg",
   },
+  {
+    slug: "zen-2048",
+    title: "Zen 2048",
+    description:
+      "Slide and merge matching tiles to reach 2048 — arrow keys or swipe.",
+    image: "/games/zen-2048.svg",
+  },
 ];
